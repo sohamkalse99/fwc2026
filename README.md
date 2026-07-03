@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# World Cup Arena
 
-## Getting Started
+FIFA World Cup 2026 bracket, live group standings, and simulated odds — modeled on
+[marcharena.com](https://www.marcharena.com/).
 
-First, run the development server:
+## Setup
+
+```bash
+npm install
+cp .env.local.example .env.local
+```
+
+Fill in `.env.local`:
+
+- `FOOTBALL_DATA_TOKEN` — free API key from [football-data.org](https://www.football-data.org/client/register).
+- `GEMINI_API_KEY` — API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Note: `/`, `/groups`, and `/leaderboard` fetch live data and are prerendered with ISR
+(`revalidate`), so `npm run build` needs both env vars set — on Vercel, set them as
+project environment variables before the first deploy.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Bracket** (`/`) — real results from football-data.org, plus a "Simulate remaining
+  games" button that has Gemini pick each undecided match with a one-line reason,
+  streamed live onto the bracket.
+- **Groups** (`/groups`) — the 12 group tables.
+- **Leaderboard** (`/leaderboard`) — championship/final/semifinal/quarterfinal odds
+  from 10,000 Elo-based Monte-Carlo simulations (no LLM calls).
+- **About** (`/about`) — methodology and data source credit.
 
-## Learn More
+See `PLAN.md` for the full implementation plan.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+vercel
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set `FOOTBALL_DATA_TOKEN` and `GEMINI_API_KEY` in the Vercel project's environment
+variables.
